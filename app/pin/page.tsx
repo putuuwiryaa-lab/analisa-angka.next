@@ -4,7 +4,7 @@ import { FormEvent, useState } from "react";
 import { safeNextPath } from "@/lib/shared/safeNextPath";
 
 const DEVICE_KEY = "analisa_device_id";
-const ADMIN_CONTACT_URL = process.env.NEXT_PUBLIC_ADMIN_CONTACT_URL || "";
+const ADMIN_CONTACT_URL = process.env.NEXT_PUBLIC_ADMIN_CONTACT_URL || "https://wa.me/6285119341538";
 const ADMIN_CONTACT_MESSAGE = "Halo Admin, saya ingin meminta kode akses Analisa Angka.";
 
 function getDeviceId() {
