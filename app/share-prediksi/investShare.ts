@@ -138,7 +138,7 @@ export function availableInvestShareMarketIds(
 function buildInvestShareBlock(row: ShareRow) {
   const invest = (row as InvestShareRow).invest;
   if (!invest?.lines?.length) return "";
-  return `*${marketLabel(row)}* — ${invest.lineCount} line`;
+  return `*${marketLabel(row)}* — ${invest.lineCount} line\n${invest.lines.join("*")}`;
 }
 
 export function buildInvestShareText(rows: ShareRow[]) {
