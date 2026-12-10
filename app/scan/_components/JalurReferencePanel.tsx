@@ -103,7 +103,7 @@ export default function JalurReferencePanel() {
               type="button"
               aria-label="Tutup daftar angka jalur"
               onClick={toggle}
-              className="pressable flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border-soft text-text-soft focus-visible:outline-2 focus-visible:outline-primary"
+              className="pressable flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border-soft text-text-soft focus-visible:outline-2 focus-visible:outline-primary lg:h-11 lg:w-11"
             >
               <X size={16} aria-hidden="true" />
             </button>
@@ -134,7 +134,7 @@ export default function JalurReferencePanel() {
             </span>
           </div>
 
-          <div className="grid grid-cols-5 gap-1.5 sm:grid-cols-8" aria-label={`Angka pada Jalur ${selected}`}>
+          <div className="grid grid-cols-5 gap-1.5 sm:grid-cols-8 lg:grid-cols-10 xl:grid-cols-12" aria-label={`Angka pada Jalur ${selected}`}>
             {numbers.map((number) => (
               <span
                 key={number}
@@ -148,7 +148,7 @@ export default function JalurReferencePanel() {
           <button
             type="button"
             onClick={copyNumbers}
-            className="pressable flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-border-strong bg-surface px-3 text-xs font-black text-primary-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="pressable flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-border-strong bg-surface px-3 text-xs font-black text-primary-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:ml-auto lg:w-auto lg:min-w-52"
           >
             {copied ? <Check size={16} aria-hidden="true" /> : <ClipboardCopy size={16} aria-hidden="true" />}
             {copied ? `Angka Jalur ${selected} tersalin` : `Salin angka Jalur ${selected}`}

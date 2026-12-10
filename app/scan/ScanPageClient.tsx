@@ -41,9 +41,10 @@ type CompletedScan = {
   result: AutoScanResult;
 };
 
-async function copyText(text: string) {
+async function copyText(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
+    return true;
   } catch {
     const area = document.createElement("textarea");
     area.value = text;
@@ -51,8 +52,14 @@ async function copyText(text: string) {
     area.style.opacity = "0";
     document.body.appendChild(area);
     area.select();
-    document.execCommand("copy");
+    let success = false;
+    try {
+      success = document.execCommand("copy");
+    } catch {
+      success = false;
+    }
     area.remove();
+    return success;
   }
 }
 
@@ -81,7 +88,6 @@ export default function ScanPageClient() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [copiedId, setCopiedId] = useState("");
-  const [savedId, setSavedId] = useState("");
   const scanVersionRef = useRef(0);
   const marketRevision = JSON.stringify(
     markets.map((market) => [market.id, market.lastResult, market.updated_at]),
@@ -132,6 +138,7 @@ export default function ScanPageClient() {
     [savedTreks, marketId, scanMode],
   );
   const savedGroups = useMemo(() => buildSavedGroups(visibleSavedTreks), [visibleSavedTreks]);
+  const savedIdSet = useMemo(() => new Set(savedTreks.map((trek) => trek.id)), [savedTreks]);
   const marketsError =
     marketsQueryError instanceof Error
       ? marketsQueryError.message
@@ -145,7 +152,6 @@ export default function ScanPageClient() {
     setCompletedScan(null);
     setViewItem(null);
     setViewSaved(null);
-    setSavedId("");
     setError("");
     setLoading(false);
   }, []);
@@ -348,8 +354,6 @@ export default function ScanPageClient() {
           .slice(-10),
       };
       setSavedTreks((current) => [saved, ...current.filter((trek) => trek.id !== id)].slice(0, 50));
-      setSavedId(id);
-      window.setTimeout(() => setSavedId(""), 1400);
     },
     [completedScan],
   );
@@ -360,7 +364,8 @@ export default function ScanPageClient() {
   }, []);
 
   const copyDetail = useCallback(async (detail: DetailData, id: string) => {
-    await copyText(detailCopyText(detail));
+    const ok = await copyText(detailCopyText(detail));
+    if (!ok) return;
     setCopiedId(id);
     window.setTimeout(() => setCopiedId(""), 1400);
   }, []);
@@ -427,7 +432,7 @@ export default function ScanPageClient() {
           onScan={runScan}
         />
         {visibleError ? (
-          <div className="rounded-2xl border border-danger/30 bg-danger/10 p-3 text-sm font-bold text-danger">
+          <div role="alert" className="rounded-2xl border border-danger/30 bg-danger/10 p-3 text-sm font-bold text-danger">
             {visibleError}
           </div>
         ) : null}
@@ -438,7 +443,7 @@ export default function ScanPageClient() {
             result={completedScan.result}
             marketTitle={title}
             marketId={completedScan.marketId}
-            savedId={savedId}
+            savedIds={savedIdSet}
             onSave={saveTrek}
             onView={viewLiveItem}
           />
@@ -451,6 +456,7 @@ export default function ScanPageClient() {
         )}
         <MemoSavedTreksSection
           total={visibleSavedTreks.length}
+          hiddenCount={savedTreks.length - visibleSavedTreks.length}
           groups={savedGroups}
           onView={viewSavedTrek}
           onDelete={deleteTrek}

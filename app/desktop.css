@@ -443,7 +443,8 @@
 
   /* Samakan tema Scan dengan tema global di desktop saja
      (di mobile Scan tetap biru/emas seperti semula). */
-  .app-shell [data-scan-theme] {
+  .app-shell [data-scan-theme],
+  body > [data-scan-theme] {
     --color-bg: #0b0d16;
     --color-bg-deep: #080914;
     --color-surface: #171329;
@@ -627,5 +628,38 @@
 
   .desktop-result-stack > :not(:nth-child(1)) {
     grid-column: 2;
+  }
+}
+
+/* Scan desktop polish (ronde audit Scan): popover tidak lebih sempit
+   dari isi labelnya, ukuran intrinsik lazy rows sesuai tinggi desktop,
+   dan summary Frekuensi punya penanda buka/tutup yang terlihat. */
+@media (min-width: 1024px) {
+  .desktop-popover {
+    min-width: min(320px, calc(100vw - 32px)) !important;
+  }
+
+  .render-lazy-row {
+    contain-intrinsic-size: auto 64px;
+  }
+
+  .render-lazy-card {
+    contain-intrinsic-size: auto 140px;
+  }
+
+  .desktop-results details > summary::after {
+    content: "▾";
+    transition: transform 180ms ease-out;
+  }
+
+  .desktop-results details[open] > summary::after {
+    transform: rotate(180deg);
+  }
+}
+
+@media (min-width: 1280px) {
+  /* Rail Scan lebih lebar di layar besar agar field 2-kolom tidak sesak. */
+  .scan-layout .desktop-workspace {
+    grid-template-columns: minmax(340px, 420px) minmax(0, 1fr);
   }
 }

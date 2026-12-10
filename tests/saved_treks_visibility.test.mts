@@ -70,7 +70,7 @@ Deno.test("saved Trek copy controls are wired to visible groups and each row", a
   assert.ok(section.indexOf("onClick={() => onView(saved)}") <
     section.indexOf("formatScanCopyValues(saved.predictionValues, saved.scanMode)"));
   assert.ok(section.indexOf("formatScanCopyValues(saved.predictionValues, saved.scanMode)") <
-    section.indexOf("onClick={() => onDelete(saved.id)}"));
+    section.indexOf("onDelete(saved.id)"));
   assert.match(section, /role="alert"/);
   assert.match(section, /role="status"/);
 });

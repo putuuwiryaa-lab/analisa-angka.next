@@ -421,7 +421,7 @@ export default function BatchScanPage() {
             type="button"
             onClick={runBatch}
             disabled={loading || marketsLoading || !selected.length}
-            className="pressable flex h-[3.25rem] w-full items-center justify-center rounded-xl border border-primary/70 bg-primary px-4 text-sm font-black text-bg-deep shadow-[0_10px_24px_rgba(105,151,255,0.16)] transition-colors hover:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-50"
+            className="pressable flex h-[3.25rem] w-full items-center justify-center rounded-xl border border-primary/70 bg-primary px-4 text-sm font-black text-bg-deep shadow-[0_10px_24px_color-mix(in_srgb,var(--color-primary)_16%,transparent)] transition-colors hover:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? `Memproses ${selected.length} pasaran…` : "Batch Scan Sekarang"}
           </button>
