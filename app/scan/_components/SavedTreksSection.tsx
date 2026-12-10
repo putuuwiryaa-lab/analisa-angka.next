@@ -37,6 +37,7 @@ async function copyToClipboard(value: string): Promise<void> {
 
 type Props = {
   total: number;
+  hiddenCount?: number;
   groups: SavedGroup[];
   onView: (saved: SavedTrek) => void;
   onDelete: (id: string) => void;
@@ -46,6 +47,7 @@ type Props = {
 
 export default function SavedTreksSection({
   total,
+  hiddenCount = 0,
   groups,
   onView,
   onDelete,
@@ -53,6 +55,7 @@ export default function SavedTreksSection({
   onRefresh,
 }: Props) {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [copyError, setCopyError] = useState("");
   const allText = formatSavedTrekCopyAll(groups);
   const { refreshing, refreshError } = syncInfo;
@@ -80,6 +83,20 @@ export default function SavedTreksSection({
     return () => window.clearTimeout(timer);
   }, [copiedKey]);
 
+  useEffect(() => {
+    if (!confirmDeleteId) return;
+    const timer = window.setTimeout(() => setConfirmDeleteId(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [confirmDeleteId]);
+
+  const statusCounts = groups
+    .flatMap((group) => group.items)
+    .reduce<Record<string, number>>((acc, item) => {
+      const status = savedTrekSyncStatus(item, syncInfo);
+      acc[status] = (acc[status] ?? 0) + 1;
+      return acc;
+    }, {});
+
   async function copyResult(value: string, key: string) {
     if (!value) return;
     try {
@@ -92,7 +109,17 @@ export default function SavedTreksSection({
     }
   }
 
-  if (!total) return null;
+  if (!total) {
+    if (!hiddenCount) return null;
+    return (
+      <section aria-label="Trek tersimpan">
+        <p className="rounded-2xl border border-dashed border-border-soft p-4 text-center text-xs font-bold text-text-muted">
+          {hiddenCount} trek tersimpan di pasaran/mode lain — akan tampil di sini bila pasaran dan
+          jenisnya sama. Trek tersebut tetap diperbarui di latar belakang.
+        </p>
+      </section>
+    );
+  }
   return (
     <section className="space-y-3" aria-label="Trek tersimpan">
       <div className="flex items-center gap-3 px-1">
@@ -103,7 +130,7 @@ export default function SavedTreksSection({
         </span>
         <span className="h-px flex-1 bg-border-soft" />
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1 lg:sticky lg:top-3 lg:z-10 lg:rounded-xl lg:bg-surface lg:py-2">
         <p
           role="status"
           aria-live="polite"
@@ -122,7 +149,11 @@ export default function SavedTreksSection({
           ) : (
             <Clock3 size={14} className="shrink-0" aria-hidden="true" />
           )}
-          <span>{overallLabel}{checkedTime && !refreshing ? ` · Dicek ${checkedTime}` : ""}</span>
+          <span>
+            {overallLabel}
+            {overallStatus === "legacy" && statusCounts.unchecked ? ` · ${statusCounts.unchecked} belum diperiksa` : ""}
+            {checkedTime && !refreshing ? ` · Dicek ${checkedTime}` : ""}
+          </span>
         </p>
         <div className="flex shrink-0 items-center gap-2">
           <button
@@ -131,16 +162,22 @@ export default function SavedTreksSection({
             disabled={!allText}
             aria-label="Salin semua Trek Tersimpan yang ditampilkan"
             title="Salin semua Trek Tersimpan yang ditampilkan"
-            className="pressable flex h-9 items-center gap-1.5 rounded-lg border border-primary/35 bg-primary/10 px-2.5 text-xs font-black text-primary-soft disabled:opacity-50"
+            className="pressable flex h-9 items-center gap-1.5 rounded-lg border border-primary/35 bg-primary/10 px-2.5 text-xs font-black text-primary-soft disabled:opacity-50 lg:h-11"
           >
             {copiedKey === "all" ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
-            {copiedKey === "all" ? "Tersalin" : "Salin Semua"}
+            {copiedKey === "all" ? (
+              "Tersalin"
+            ) : (
+              <>
+                Salin Semua <span className="hidden lg:inline">yang Ditampilkan</span>
+              </>
+            )}
           </button>
           <button
             type="button"
             onClick={onRefresh}
             disabled={refreshing}
-            className="pressable flex h-9 items-center gap-1.5 rounded-lg border border-border-soft px-2.5 text-xs font-bold text-text-muted disabled:opacity-50"
+            className="pressable flex h-9 items-center gap-1.5 rounded-lg border border-border-soft px-2.5 text-xs font-bold text-text-muted disabled:opacity-50 lg:h-11"
           >
             <RefreshCw size={13} className={refreshing ? "animate-spin" : ""} />
             {refreshing ? "Memperbarui…" : "Perbarui"}
@@ -177,10 +214,16 @@ export default function SavedTreksSection({
               >
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className="max-w-[7.5rem] shrink-0 truncate rounded-xl border border-border bg-white/[0.08] px-3 py-2 text-sm font-black text-text-muted">
+                    <span
+                      className="max-w-[7.5rem] shrink-0 truncate rounded-xl border border-border bg-white/[0.08] px-3 py-2 text-sm font-black text-text-muted lg:max-w-[10rem]"
+                      title={saved.formula}
+                    >
                       {saved.formula}
                     </span>
-                    <p className="num min-w-0 flex-1 truncate text-xl font-black tracking-[0.08em] text-accent">
+                    <p
+                      className="num min-w-0 flex-1 truncate text-xl font-black tracking-[0.08em] text-accent lg:overflow-visible lg:whitespace-normal"
+                      title={displayDigits(saved.predictionValues, saved.scanMode)}
+                    >
                       {displayDigits(saved.predictionValues, saved.scanMode) || "—"}
                     </p>
                   </div>
@@ -204,11 +247,33 @@ export default function SavedTreksSection({
                     </button>
                     <button
                       type="button"
-                      onClick={() => onDelete(saved.id)}
-                      className="pressable flex h-11 w-11 items-center justify-center rounded-xl border border-danger/25 bg-danger/10 text-danger"
-                      aria-label="Hapus trek"
+                      onClick={() => {
+                        if (confirmDeleteId === saved.id) {
+                          setConfirmDeleteId(null);
+                          onDelete(saved.id);
+                        } else {
+                          setConfirmDeleteId(saved.id);
+                        }
+                      }}
+                      className={
+                        confirmDeleteId === saved.id
+                          ? "pressable flex h-11 items-center justify-center rounded-xl border border-danger bg-danger px-3 text-xs font-black text-white"
+                          : "pressable flex h-11 w-11 items-center justify-center rounded-xl border border-danger/25 bg-danger/10 text-danger"
+                      }
+                      aria-label={
+                        confirmDeleteId === saved.id
+                          ? `Konfirmasi hapus trek ${saved.formula}`
+                          : `Hapus trek ${saved.formula}`
+                      }
                     >
-                      <Trash2 size={16} />
+                      {confirmDeleteId === saved.id ? (
+                        "Hapus?"
+                      ) : (
+                        <>
+                          <Trash2 size={16} aria-hidden="true" />
+                          <span className="sr-only">Hapus trek {saved.formula}</span>
+                        </>
+                      )}
                     </button>
                   </div>
                 </div>

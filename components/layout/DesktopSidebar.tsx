@@ -42,10 +42,27 @@ export function DesktopSidebar() {
   const [isDesktop, setIsDesktop] = useState(false);
   // Baca ?view= untuk state aktif sub-menu Scan tanpa useSearchParams
   // (sidebar berada di luar boundary Suspense halaman Scan).
+  // Navigasi <Link> Next memakai pushState (tidak memicu popstate), jadi
+  // subscribe juga membungkus pushState/replaceState agar snapshot segar.
   const viewParam = useSyncExternalStore(
     (onStoreChange) => {
       window.addEventListener("popstate", onStoreChange);
-      return () => window.removeEventListener("popstate", onStoreChange);
+      const history = window.history;
+      const originalPushState = history.pushState.bind(history);
+      const originalReplaceState = history.replaceState.bind(history);
+      history.pushState = (...args: Parameters<History["pushState"]>) => {
+        originalPushState(...args);
+        onStoreChange();
+      };
+      history.replaceState = (...args: Parameters<History["replaceState"]>) => {
+        originalReplaceState(...args);
+        onStoreChange();
+      };
+      return () => {
+        window.removeEventListener("popstate", onStoreChange);
+        history.pushState = originalPushState;
+        history.replaceState = originalReplaceState;
+      };
     },
     () => new URLSearchParams(window.location.search).get("view") || "",
     () => "",
@@ -218,7 +235,15 @@ export function DesktopSidebar() {
             Alat analisa
           </p>
           <div className="space-y-1">
-            {renderItem(SCAN_ITEM)}
+            <Link
+              href={SCAN_ITEM.href}
+              prefetch={false}
+              aria-current={scanViewActive("") ? "page" : undefined}
+              className={itemClass(isActive(SCAN_ITEM.href))}
+            >
+              <ScanSearch size={19} className="shrink-0" />
+              {SCAN_ITEM.label}
+            </Link>
             <div className="ml-6 space-y-0.5 border-l border-border-soft pl-3">
               {SCAN_SUBITEMS.map((sub) => (
                 <Link

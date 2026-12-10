@@ -148,7 +148,7 @@ export default function DropdownPopover({
   };
 
   return createPortal(
-    <div className={styles.theme}>
+    <div className={styles.theme} data-scan-theme="true">
       <div
         ref={menuRef}
         id={id}

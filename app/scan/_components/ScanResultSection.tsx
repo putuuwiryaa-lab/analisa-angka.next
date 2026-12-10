@@ -42,7 +42,7 @@ type Props = {
   result: AutoScanResult;
   marketTitle: string;
   marketId: string;
-  savedId: string;
+  savedIds: ReadonlySet<string>;
   onSave: (item: AutoScanItem) => void;
   onView: (item: AutoScanItem) => void;
 };
@@ -64,7 +64,7 @@ export default function ScanResultSection({
   result,
   marketTitle,
   marketId,
-  savedId,
+  savedIds,
   onSave,
   onView,
 }: Props) {
@@ -92,14 +92,14 @@ export default function ScanResultSection({
 
   return (
     <section className="desktop-result-enter depth-1 rounded-2xl border p-3 sm:p-4">
-      <div className="mb-3">
+      <div className="mb-3 lg:sticky lg:top-3 lg:z-10 lg:rounded-xl lg:bg-surface lg:px-2 lg:py-2">
         <div className="flex items-center justify-between gap-2">
           <h2 className="min-w-0 truncate text-base font-black text-text">{marketTitle}</h2>
           {result.items.length > 0 ? (
             <button
               type="button"
               onClick={() => void copyResult(formatScanCopyAll(result.items), "all")}
-              className="pressable flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-primary/35 bg-primary/10 px-2.5 text-[11px] font-black text-primary-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="pressable flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-primary/35 bg-primary/10 px-2.5 text-[11px] font-black text-primary-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:h-11"
               aria-label="Salin semua hasil Scan"
               title="Salin semua hasil Scan"
             >
@@ -137,15 +137,19 @@ export default function ScanResultSection({
                 key={`${item.code}-${index}`}
                 className={`render-lazy-row rounded-xl border px-2.5 py-2 ${style.row}`}
               >
+                <span className="sr-only">Peringkat {index + 1}. </span>
                 <div className="grid grid-cols-[auto_minmax(0,1fr)_auto_auto_auto] items-center gap-1 sm:gap-1.5">
                   <span
-                    className={`max-w-[5.2rem] truncate rounded-md border px-1.5 py-1 text-[9px] lg:text-xs font-black ${style.badge}`}
+                    className={`max-w-[5.2rem] truncate rounded-md border px-1.5 py-1 text-[9px] lg:max-w-[9rem] lg:text-xs xl:max-w-[11rem] font-black ${style.badge}`}
                     title={item.formula}
                   >
                     {item.formula}
                   </span>
 
-                  <div className="num min-w-0 truncate text-center text-[0.9rem] font-black tracking-[0.08em] text-accent sm:text-lg sm:tracking-[0.16em]">
+                  <div
+                    className="num min-w-0 truncate text-center text-[0.9rem] font-black tracking-[0.08em] text-accent sm:text-lg sm:tracking-[0.16em] lg:overflow-visible lg:whitespace-normal"
+                    title={labels.join(" ")}
+                  >
                     {labels.join(" ")}
                   </div>
 
@@ -174,13 +178,13 @@ export default function ScanResultSection({
                     onClick={() => onSave(item)}
                     className="pressable flex h-7 w-7 items-center justify-center rounded-md border border-primary/35 bg-primary/10 text-primary-soft lg:h-11 lg:w-11"
                     aria-label={
-                      savedId === id
+                      savedIds.has(id)
                         ? `Hasil ${index + 1} sudah tersimpan`
                         : `Simpan hasil ${index + 1}`
                     }
-                    title={savedId === id ? "Tersimpan" : "Simpan"}
+                    title={savedIds.has(id) ? "Tersimpan" : "Simpan"}
                   >
-                    <Bookmark size={14} className={savedId === id ? "fill-current" : ""} />
+                    <Bookmark size={14} className={savedIds.has(id) ? "fill-current" : ""} />
                   </button>
                 </div>
               </article>

@@ -55,12 +55,30 @@ const TARGET_2D_OPTIONS: ThemedSelectOption[] = [
 ];
 
 export default function ScanFields(props: Props) {
+  const submitRef = useRef<HTMLButtonElement>(null);
   const digitOptions = Array.from({ length: maxScanDigitCount(props.scanMode) }, (_, index) => ({
     value: String(index + 1),
     label: `${index + 1} ${isJalurMode(props.scanMode) ? "jalur" : "digit"}`,
   }));
 
+  // Desktop: Ctrl/Cmd+Enter menjalankan Scan. Fokus ke tombol dulu agar
+  // draft NumberField ter-commit lewat blur sebelum klik terjadwal.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.key !== "Enter") return;
+      if (!window.matchMedia("(min-width: 1024px)").matches) return;
+      event.preventDefault();
+      const button = submitRef.current;
+      if (!button || button.disabled) return;
+      button.focus({ preventScroll: true });
+      window.setTimeout(() => button.click(), 0);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   return (
+    <>
     <section className="depth-1 rounded-2xl border p-3 sm:p-4">
       <div className="space-y-3">
         <MarketSelectField
@@ -138,16 +156,23 @@ export default function ScanFields(props: Props) {
           />
         </div>
       </div>
-
-      <button
-        type="button"
-        onClick={props.onScan}
-        disabled={props.loading || props.marketsLoading || !props.marketId}
-        className="pressable mt-4 flex h-[3.25rem] w-full items-center justify-center rounded-xl border border-primary/70 bg-primary px-4 text-sm font-black text-bg-deep shadow-[0_10px_24px_rgba(105,151,255,0.16)] transition-colors hover:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        {props.loading ? "Memproses Scan…" : "Scan Sekarang"}
-      </button>
     </section>
+
+      <div data-param-selector="" className="lg:bg-bg lg:pb-1">
+        <button
+          ref={submitRef}
+          type="button"
+          onClick={props.onScan}
+          disabled={props.loading || props.marketsLoading || !props.marketId}
+          className="pressable flex h-[3.25rem] w-full items-center justify-center gap-2 rounded-xl border border-primary/70 bg-primary px-4 text-sm font-black text-bg-deep shadow-[0_10px_24px_color-mix(in_srgb,var(--color-primary)_16%,transparent)] transition-colors hover:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {props.loading ? "Memproses Scan…" : "Scan Sekarang"}
+          <kbd className="hidden rounded-md border border-bg-deep/30 px-1.5 py-0.5 text-[10px] font-bold lg:inline-block">
+            Ctrl ↵
+          </kbd>
+        </button>
+      </div>
+    </>
   );
 }
 
@@ -212,7 +237,7 @@ function MarketSelectField({
         }}
         className="flex h-12 w-full items-center gap-2.5 rounded-xl border border-border-soft bg-surface px-3 text-left shadow-inner shadow-black/10 outline-none transition-colors hover:border-border-strong focus:border-primary/60 focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:opacity-55"
       >
-        <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-primary shadow-[0_0_0_4px_rgba(124,77,255,0.14)]" />
+        <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-primary shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-primary)_14%,transparent)]" />
         <span className="min-w-0 flex-1 truncate text-sm font-black text-text">
           {selectedMarket
             ? marketLabel(selectedMarket)
