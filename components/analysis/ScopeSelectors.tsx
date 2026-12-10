@@ -92,7 +92,7 @@ function SelectorPanel({
 }) {
   return (
     <div className="animate-soft-pop depth-1 mt-4 space-y-4 rounded-3xl border p-4">
-      <div className="text-center">
+      <div className="text-center lg:text-left">
         <div className="display accent-text text-sm">{title}</div>
         <p className="mt-1.5 text-xs font-medium text-text-muted">{subtitle}</p>
       </div>
@@ -116,10 +116,10 @@ function SelectorButton({
     <button
       type="button"
       onClick={onClick}
-      className="pressable animate-soft-pop depth-3 accent-text group relative flex min-h-[74px] w-full items-center gap-3 rounded-3xl border px-4 py-3 text-left hover:border-border hover:bg-white/[0.06]"
+      className="pressable animate-soft-pop depth-3 accent-text group relative flex min-h-[74px] w-full items-center gap-3 rounded-3xl border px-4 py-3 text-left hover:border-border hover:bg-white/[0.06] lg:min-h-[56px] lg:py-2"
       style={{ animationDelay: `${Math.min(index, 8) * 26}ms` }}
     >
-      <span className="depth-2 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border transition-transform duration-150 group-hover:scale-[1.04]">
+      <span className="depth-2 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border transition-transform duration-150 group-hover:scale-[1.04] lg:h-10 lg:w-10">
         <Icon size={21} strokeWidth={1.9} />
       </span>
       <span className="min-w-0 flex-1">

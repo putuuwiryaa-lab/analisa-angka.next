@@ -20,7 +20,7 @@ function StatsList({ stats }: { stats: any[] }) {
       </div>
     );
   return (
-    <div className="space-y-2">
+    <div className="space-y-2 xl:grid xl:grid-cols-2 xl:gap-2 xl:space-y-0">
       {stats.map((s, i) => {
         const score = s.hits ?? s.score ?? 0;
         const pct = Math.min(100, Math.max(8, (Number(score) / 14) * 100));

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Clock3, Database, Plus, RefreshCw, Search, X, Zap } from "lucide-react";
 import { Input } from "@/components/ui/Input";
@@ -34,6 +34,24 @@ export default function DashboardPage() {
       (m) => m.id.toLowerCase().includes(q) || (m.name && m.name.toLowerCase().includes(q)),
     );
   }, [markets, search]);
+
+  // Desktop: tekan "/" untuk langsung fokus ke pencarian pasaran.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "/") return;
+      if (!window.matchMedia("(min-width: 1024px)").matches) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)
+      )
+        return;
+      event.preventDefault();
+      document.getElementById("home-market-search")?.focus();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const errorMessage = error instanceof Error ? error.message : "";
   const showInitialSkeleton = isPending && markets.length === 0;
@@ -74,6 +92,7 @@ export default function DashboardPage() {
           className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-text-soft"
         />
         <Input
+          id="home-market-search"
           type="text"
           placeholder="Cari pasaran…"
           value={search}
@@ -90,9 +109,13 @@ export default function DashboardPage() {
             <X size={18} />
           </button>
         ) : null}
+        <p className="mt-2 hidden text-xs text-text-soft lg:block">
+          Tekan <kbd className="rounded border border-border-soft bg-white/[0.04] px-1.5 py-0.5 font-sans font-bold">/</kbd> untuk
+          mencari pasaran.
+        </p>
       </div>
 
-      <div className="grid min-h-[calc(100svh-21rem)] grid-cols-2 content-start gap-3 pb-6 sm:grid-cols-3 lg:col-span-2 lg:grid-cols-4 lg:gap-4 2xl:grid-cols-5">
+      <div className="grid min-h-[calc(100svh-21rem)] grid-cols-2 content-start gap-3 pb-6 sm:grid-cols-3 lg:col-span-2 lg:grid-cols-4 lg:gap-3 xl:grid-cols-5 2xl:grid-cols-6">
         {showInitialSkeleton ? (
           Array.from({ length: 14 }).map((_, i) => (
             <Skeleton key={i} className="h-[110px] rounded-3xl" />
@@ -106,7 +129,7 @@ export default function DashboardPage() {
                 data-motion-key={m.lastResult}
                 href={`/analyze/${encodeURIComponent(m.id)}`}
                 prefetch={false}
-                className="desktop-hover-card pressable depth-1 flex h-[112px] flex-col overflow-hidden rounded-3xl border text-center hover:border-border hover:bg-surface-2 lg:h-32"
+                className="desktop-hover-card pressable depth-1 flex h-[112px] flex-col overflow-hidden rounded-3xl border text-center hover:border-border hover:bg-surface-2 lg:h-28"
               >
                 <div className="depth-2 flex min-h-[48px] items-center justify-center border-b border-border-soft px-3">
                   <span className="display line-clamp-2 text-[12px] leading-4 text-text lg:text-sm lg:leading-5">
@@ -118,6 +141,9 @@ export default function DashboardPage() {
                     {m.lastResult || "----"}
                   </span>
                 </div>
+                <div className="hidden truncate border-t border-border-soft px-3 py-1.5 text-[11px] font-semibold text-text-soft lg:block">
+                  Update {formatMarketUpdatedAt(m.updated_at || null)}
+                </div>
               </Link>
             ))}
 
@@ -125,7 +151,7 @@ export default function DashboardPage() {
               href={requestMarketUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="pressable depth-2 flex h-[112px] flex-col items-center justify-center rounded-3xl border border-dashed text-center hover:border-border hover:bg-surface lg:h-32"
+              className="pressable depth-2 flex h-[112px] flex-col items-center justify-center rounded-3xl border border-dashed text-center hover:border-border hover:bg-surface lg:h-28"
               aria-label="Request penambahan pasaran via WhatsApp"
             >
               <div className="depth-3 flex h-10 w-10 items-center justify-center rounded-2xl border text-primary-soft">

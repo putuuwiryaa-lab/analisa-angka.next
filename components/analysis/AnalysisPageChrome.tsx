@@ -1,4 +1,4 @@
-import { RefreshCw, RotateCcw, Sparkles, type LucideIcon } from "lucide-react";
+import { Check, RefreshCw, RotateCcw, Sparkles, type LucideIcon } from "lucide-react";
 import {
   customFocusLabel,
   customFocusSubtitle,
@@ -55,6 +55,7 @@ export function AnalysisPageChrome({
   customFocus,
   loading,
   canStartAnalyze,
+  hasResult = false,
   onBack,
   onStartAnalyze,
   onAIScopeReset,
@@ -74,6 +75,7 @@ export function AnalysisPageChrome({
   customFocus: CustomFocus | null;
   loading: boolean;
   canStartAnalyze: boolean;
+  hasResult?: boolean;
   onBack: () => void;
   onStartAnalyze: () => void;
   onAIScopeReset: () => void;
@@ -86,6 +88,30 @@ export function AnalysisPageChrome({
     (needsTargetPair && Boolean(targetPair)) ||
     (isBBFS && Boolean(analysisScope && analysisScope !== "default")) ||
     (isRekapCustom && Boolean(customFocus));
+
+  // Stepper khusus desktop (tidak tampil di mobile): merangkum urutan
+  // langkah yang sama persis dengan flags yang sudah ada.
+  const firstStepLabel = isRekapCustom
+    ? "Jenis Rekap"
+    : needsTargetPair
+      ? "Fokus 2D"
+      : isAI
+        ? "Jenis AI"
+        : isBBFS
+          ? "Jenis BBFS"
+          : null;
+  const steps: Array<{ label: string; state: "done" | "active" | "todo" }> = [];
+  if (firstStepLabel) {
+    steps.push({
+      label: firstStepLabel,
+      state: hasResult || hasSelection ? "done" : "active",
+    });
+  }
+  steps.push({
+    label: isRekapCustom ? "Filter" : "Parameter",
+    state: hasResult ? "done" : hasSelection || !firstStepLabel ? "active" : "todo",
+  });
+  steps.push({ label: "Hasil", state: hasResult ? "active" : "todo" });
 
   return (
     <>
@@ -149,6 +175,30 @@ export function AnalysisPageChrome({
             ) : null}
           </div>
         ) : null}
+
+        <div className="relative mt-4 hidden items-center gap-2 lg:flex" aria-hidden="true">
+          {steps.map((step, index) => (
+            <span key={step.label} className="flex items-center gap-2">
+              {index > 0 ? <span className="h-px w-6 bg-white/10" /> : null}
+              <span
+                className={`flex h-6 w-6 items-center justify-center rounded-full border text-[11px] font-black ${
+                  step.state === "done"
+                    ? "accent-bg-soft accent-border accent-text"
+                    : step.state === "active"
+                      ? "border-primary bg-primary text-white"
+                      : "border-border-soft text-text-soft"
+                }`}
+              >
+                {step.state === "done" ? <Check size={13} strokeWidth={3} /> : index + 1}
+              </span>
+              <span
+                className={`text-xs font-semibold ${step.state === "todo" ? "text-text-soft" : "text-text"}`}
+              >
+                {step.label}
+              </span>
+            </span>
+          ))}
+        </div>
       </section>
 
       {canStartAnalyze || loading ? (

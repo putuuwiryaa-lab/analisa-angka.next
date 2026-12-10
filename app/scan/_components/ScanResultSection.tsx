@@ -152,7 +152,7 @@ export default function ScanResultSection({
                   <button
                     type="button"
                     onClick={() => onView(item)}
-                    className="pressable flex h-7 w-7 items-center justify-center rounded-md border border-primary/35 bg-primary/10 text-primary-soft"
+                    className="pressable flex h-7 w-7 items-center justify-center rounded-md border border-primary/35 bg-primary/10 text-primary-soft lg:h-11 lg:w-11"
                     aria-label={`Lihat detail hasil ${index + 1}`}
                     title="Lihat"
                   >
@@ -162,7 +162,7 @@ export default function ScanResultSection({
                   <button
                     type="button"
                     onClick={() => void copyResult(formatScanCopyValues(item.angkaHidup, item.scanMode), `row:${index}`)}
-                    className="pressable flex h-7 w-7 items-center justify-center rounded-md border border-primary/35 bg-primary/10 text-primary-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    className="pressable flex h-7 w-7 items-center justify-center rounded-md border border-primary/35 bg-primary/10 text-primary-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:h-11 lg:w-11"
                     aria-label={`Salin hasil ${index + 1}`}
                     title={copiedKey === `row:${index}` ? "Tersalin" : "Salin hasil"}
                   >
@@ -172,7 +172,7 @@ export default function ScanResultSection({
                   <button
                     type="button"
                     onClick={() => onSave(item)}
-                    className="pressable flex h-7 w-7 items-center justify-center rounded-md border border-primary/35 bg-primary/10 text-primary-soft"
+                    className="pressable flex h-7 w-7 items-center justify-center rounded-md border border-primary/35 bg-primary/10 text-primary-soft lg:h-11 lg:w-11"
                     aria-label={
                       savedId === id
                         ? `Hasil ${index + 1} sudah tersimpan`
@@ -201,7 +201,7 @@ export default function ScanResultSection({
               {result.items.length} hasil
             </span>
           </summary>
-          <div className="grid grid-cols-2 gap-1.5 border-t border-border-soft p-2.5">
+          <div className="grid grid-cols-2 gap-1.5 border-t border-border-soft p-2.5 lg:grid-cols-4 xl:grid-cols-5">
             {frequencyRows.map((row) => (
               <div
                 key={row.value}

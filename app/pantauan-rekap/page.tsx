@@ -310,7 +310,7 @@ export default function StatisticsPage() {
         </div>
       </section>
 
-      <div className="desktop-workspace">
+      <div className="desktop-workspace stats-workspace">
         <section className="desktop-controls animate-soft-pop depth-1 rounded-3xl border p-4">
           <StepHeader
             number={1}

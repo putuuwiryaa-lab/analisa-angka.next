@@ -436,7 +436,7 @@ export default function BatchScanPage() {
                 type="button"
                 onClick={copyOutput}
                 data-motion-feedback={copied ? "success" : undefined}
-                className="pressable flex h-8 items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/10 px-2.5 text-[9px] lg:text-xs font-black uppercase tracking-wide text-primary-soft"
+                className="pressable flex h-8 items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/10 px-2.5 text-[9px] lg:h-11 lg:px-4 lg:text-xs font-black uppercase tracking-wide text-primary-soft"
               >
                 {copied ? <Check size={13} /> : <Clipboard size={13} />}
                 {copied ? "Tersalin" : "Copy"}
@@ -447,7 +447,7 @@ export default function BatchScanPage() {
               value={outputText}
               rows={Math.min(Math.max(result.results.length, 4), 12)}
               onFocus={(event) => event.currentTarget.select()}
-              className="num w-full resize-none rounded-xl border border-border-soft bg-surface p-3 text-xs font-black leading-6 text-text outline-none shadow-inner shadow-black/10 focus:border-primary/50"
+              className="num w-full resize-none rounded-xl border border-border-soft bg-surface p-3 text-xs font-black leading-6 text-text outline-none shadow-inner shadow-black/10 focus:border-primary/50 lg:p-4 lg:text-sm lg:leading-7"
               aria-label="Hasil Batch Scan siap disalin"
             />
           </section>

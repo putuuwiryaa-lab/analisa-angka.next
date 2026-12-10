@@ -499,6 +499,33 @@ export function RekapAngkaJadiClient({
             onClick={() => setStep(3)}
           />
         </div>
+
+        <ol className="mt-4 hidden items-center gap-2 lg:flex" aria-label="Langkah pembuatan rekap angka jadi">
+          {[
+            { label: "Metode", done: methodCount >= 1, current: methodCount < 1 },
+            { label: "Pasaran", done: rows.length > 0, current: methodCount >= 1 && rows.length === 0 },
+            { label: "Hasil", done: false, current: rows.length > 0 },
+          ].map((item, index) => (
+            <li key={item.label} className="flex items-center gap-2" aria-current={item.current ? "step" : undefined}>
+              {index > 0 ? <span className="h-px w-8 bg-white/10" /> : null}
+              <span
+                className={`flex h-6 w-6 items-center justify-center rounded-full border text-[11px] font-black ${
+                  item.done
+                    ? "accent-bg-soft accent-border accent-text"
+                    : item.current
+                      ? "border-primary bg-primary text-white"
+                      : "border-border-soft text-text-soft"
+                }`}
+              >
+                {item.done ? <Check size={13} strokeWidth={3} /> : index + 1}
+              </span>
+              <span className={`text-xs font-semibold ${item.done || item.current ? "text-text" : "text-text-soft"}`}>
+                {item.label}
+              </span>
+            </li>
+          ))}
+          <li className="ml-auto text-xs text-text-soft">Semua panel tampil di desktop — isi dari kiri ke kanan.</li>
+        </ol>
       </section>
 
       {error ? (

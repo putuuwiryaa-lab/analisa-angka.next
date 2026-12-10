@@ -120,8 +120,8 @@ export function ParamSelector({
                 "pressable animate-soft-pop depth-3 accent-text group relative flex items-center rounded-2xl border text-left hover:border-border hover:bg-white/[0.06] disabled:cursor-wait disabled:opacity-60",
                 param === value && "accent-bg-soft accent-border ring-1 ring-[var(--accent)]",
                 isSpecial
-                  ? "col-span-3 min-h-[76px] justify-start gap-3 px-4 py-3"
-                  : "min-h-[76px] justify-center gap-2 px-2.5 py-3",
+                  ? "col-span-3 min-h-[76px] justify-start gap-3 px-4 py-3 lg:min-h-[60px]"
+                  : "min-h-[76px] justify-center gap-2 px-2.5 py-3 lg:min-h-[60px]",
               )}
               style={{ animationDelay: `${Math.min(index, 6) * 28}ms` }}
             >

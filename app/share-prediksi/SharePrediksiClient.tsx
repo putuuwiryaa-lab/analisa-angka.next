@@ -875,6 +875,33 @@ export function SharePrediksiClient({ onOpenAngkaJadi }: { onOpenAngkaJadi?: () 
             onClick={() => setStep(3)}
           />
         </div>
+
+        <ol className="mt-4 hidden items-center gap-2 lg:flex" aria-label="Langkah pembuatan share">
+          {[
+            { label: "Prediksi", done: Boolean(selectedOption), current: !selectedOption },
+            { label: "Pasaran", done: rows.length > 0, current: Boolean(selectedOption) && rows.length === 0 },
+            { label: "Hasil", done: false, current: rows.length > 0 },
+          ].map((item, index) => (
+            <li key={item.label} className="flex items-center gap-2" aria-current={item.current ? "step" : undefined}>
+              {index > 0 ? <span className="h-px w-8 bg-white/10" /> : null}
+              <span
+                className={`flex h-6 w-6 items-center justify-center rounded-full border text-[11px] font-black ${
+                  item.done
+                    ? "accent-bg-soft accent-border accent-text"
+                    : item.current
+                      ? "border-primary bg-primary text-white"
+                      : "border-border-soft text-text-soft"
+                }`}
+              >
+                {item.done ? <Check size={13} strokeWidth={3} /> : index + 1}
+              </span>
+              <span className={`text-xs font-semibold ${item.done || item.current ? "text-text" : "text-text-soft"}`}>
+                {item.label}
+              </span>
+            </li>
+          ))}
+          <li className="ml-auto text-xs text-text-soft">Semua panel tampil di desktop — isi dari kiri ke kanan.</li>
+        </ol>
       </section>
 
       {error ? (
@@ -1068,6 +1095,12 @@ export function SharePrediksiClient({ onOpenAngkaJadi }: { onOpenAngkaJadi?: () 
           <pre className="depth-2 max-h-[52svh] min-h-[180px] overflow-y-auto whitespace-pre-wrap break-words rounded-2xl border p-4 font-mono text-[12px] font-bold leading-6 text-text">
             {loadingRows ? "Memuat hasil…" : previewText || fallback}
           </pre>
+
+          {!loadingRows && rows.length > 0 && shareText !== previewText ? (
+            <p className="mt-2 hidden text-xs leading-5 text-text-soft lg:block">
+              Pratinjau dipotong untuk layar — tombol Copy/Share menyalin semua {rows.length} pasaran.
+            </p>
+          ) : null}
 
           <div className="mt-3 grid grid-cols-2 gap-2">
             <ActionButton feedback={copied ? "success" : undefined} onClick={() => void copyText()} disabled={!shareText || loadingRows}>
