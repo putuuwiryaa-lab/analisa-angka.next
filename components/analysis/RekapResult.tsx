@@ -1,4 +1,5 @@
-import { Copy, Grid3X3 } from "lucide-react";
+import { useState } from "react";
+import { Check, Copy, Grid3X3 } from "lucide-react";
 import { safeArray } from "@/lib/analysis/utils";
 import {
   customFocusPairs,
@@ -98,14 +99,31 @@ function RowIcon({ icon, color, type }: { icon: string; color: string; type?: st
       </span>
     );
   }
-  return <span className="flex h-7 w-7 shrink-0 items-center justify-center text-xl leading-none">{icon}</span>;
+  return <span className="flex h-7 w-7 shrink-0 items-center justify-center text-xl leading-none" aria-hidden="true">{icon}</span>;
 }
 
 export function RekapResult({ result }: { result: ResultData }) {
+  const [copied, setCopied] = useState(false);
   const lines = safeArray(result.lines);
   const displayLines = lines.join(" * ");
   const copyLines = lines.join("*");
   const rows = customRows(result);
+
+  const copyAll = async () => {
+    if (!copyLines) return;
+    try {
+      await navigator.clipboard.writeText(copyLines);
+    } catch {
+      const area = document.createElement("textarea");
+      area.value = copyLines;
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand("copy");
+      document.body.removeChild(area);
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1600);
+  };
 
   return (
     <div className="animate-rise space-y-4">
@@ -117,7 +135,7 @@ export function RekapResult({ result }: { result: ResultData }) {
           </div>
           <span className="accent-bg-soft accent-text rounded-full px-3 py-1 text-[11px] font-black">READY</span>
         </div>
-        <div className="space-y-3">
+        <div className="space-y-3 xl:grid xl:grid-cols-2 xl:gap-3 xl:space-y-0">
           {rows.length ? (
             rows.map(([label, value, icon, color, iconType], index) => (
               <div
@@ -129,8 +147,9 @@ export function RekapResult({ result }: { result: ResultData }) {
                   <span className="min-w-0 text-xs font-bold uppercase tracking-wide text-text-soft">{label}</span>
                 </div>
                 <span
-                  className="display max-w-[54%] truncate text-right text-xs"
+                  className="display max-w-[54%] truncate text-right text-xs lg:max-w-none lg:overflow-visible lg:whitespace-normal"
                   style={{ color }}
+                  title={value}
                 >
                   {value}
                 </span>
@@ -151,14 +170,17 @@ export function RekapResult({ result }: { result: ResultData }) {
             {lines.length} LINE
           </span>
         </div>
-        <div className="num accent-text max-h-[260px] overflow-y-auto rounded-2xl border border-border-soft bg-black/30 p-4 text-sm font-bold leading-8">
-          {displayLines}
+        <div className="num accent-text max-h-[260px] overflow-y-auto rounded-2xl border border-border-soft bg-black/30 p-4 text-sm font-bold leading-8 lg:max-h-[520px]">
+          {displayLines || "Belum ada line — longgarkan filter lalu generate ulang."}
         </div>
         <button
-          onClick={() => navigator.clipboard?.writeText(copyLines)}
-          className="accent-bg-soft accent-text flex w-full items-center justify-center gap-2 rounded-2xl p-3.5 text-xs font-black uppercase tracking-wider"
+          type="button"
+          onClick={() => void copyAll()}
+          disabled={!copyLines}
+          className="accent-bg-soft accent-text flex w-full items-center justify-center gap-2 rounded-2xl p-3.5 text-xs font-black uppercase tracking-wider disabled:opacity-50 lg:ml-auto lg:w-auto lg:min-w-44"
         >
-          <Copy size={16} /> Copy Semua
+          {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+          {copied ? "Tersalin" : "Copy Semua"}
         </button>
       </div>
     </div>

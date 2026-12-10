@@ -46,7 +46,7 @@ function AnalysisMenuCard({
       href={`/analyze/${encodeURIComponent(safeDecode(marketId))}/${item.mode}`}
       prefetch={false}
       data-mode={item.mode}
-      className="pressable animate-soft-pop depth-1 group relative flex min-h-[78px] items-center gap-3 overflow-hidden rounded-3xl border p-3.5 text-left hover:border-border"
+      className="pressable animate-soft-pop depth-1 group relative flex min-h-[78px] lg:min-h-[68px] items-center gap-3 overflow-hidden rounded-3xl border p-3.5 text-left hover:border-border"
       style={{ animationDelay: `${Math.min(index, 8) * 28}ms` }}
     >
       <span className="absolute inset-x-5 top-0 h-1 rounded-b-full bg-[var(--accent)] opacity-70" />
@@ -87,7 +87,7 @@ function SecondaryMenuCard({
       href={`/analyze/${encodeURIComponent(safeDecode(marketId))}/${mode}`}
       prefetch={false}
       data-mode={mode}
-      className="pressable animate-soft-pop depth-1 group flex min-h-[78px] items-center gap-3 rounded-3xl border p-3.5 text-left hover:border-border"
+      className="pressable animate-soft-pop depth-1 group flex min-h-[78px] lg:min-h-[68px] items-center gap-3 rounded-3xl border p-3.5 text-left hover:border-border"
       style={{ animationDelay: `${Math.min(index, 8) * 28}ms` }}
     >
       <span className="depth-3 accent-text flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border">
@@ -179,7 +179,7 @@ export default function AnalyzeMenuPage({ params }: { params: Promise<{ marketId
 
       <section>
         <SectionTitle>Analisa Utama</SectionTitle>
-        <div className="space-y-2.5 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
+        <div className="space-y-2.5 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 xl:grid-cols-3 xl:[&>*:last-child]:col-span-2">
           {MAIN_MENU.map((item, index) => (
             <AnalysisMenuCard
               key={item.mode}

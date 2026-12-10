@@ -72,6 +72,29 @@ export function hasAnyCustomFilter(s: CustomDigitState): boolean {
   );
 }
 
+export function countCustomFilters(s: CustomDigitState): number {
+  const pairs = customFocusPairs(s.customFocus);
+  let count = 0;
+  for (const pair of pairs) {
+    if (s.customAiDigitByPair[pair]) count++;
+    if (s.customAiParityByPair[pair]) count++;
+    if (s.customAiSizeByPair[pair]) count++;
+    if (s.customBBFSDigitByPair[pair]) count++;
+    if (s.customOffJumlahCountByPair[pair]) count++;
+    if (s.customOffShioCountByPair[pair]) count++;
+  }
+  if (s.customAi3dDigit) count++;
+  if (s.customAi3dParity) count++;
+  if (s.customAi3dSize) count++;
+  if (s.customAi4dDigit) count++;
+  if (s.customBBFSDigit) count++;
+  if (s.customOffAsCount) count++;
+  if (s.customOffKopCount) count++;
+  if (s.customOffKepalaCount) count++;
+  if (s.customOffEkorCount) count++;
+  return count;
+}
+
 export async function runCustomDigitGenerate(
   postAnalyze: PostAnalyze,
   data: string[],

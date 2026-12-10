@@ -12,6 +12,7 @@ import {
   type TargetPair,
 } from "@/lib/analysis/customDigit";
 import { loadCustomDigitRecommendations } from "@/lib/analysis/recommendations";
+import { countCustomFilters } from "./customDigitGenerate";
 import { Button } from "@/components/ui/Button";
 import { CustomDigitOptionButton, CustomDigitSection, SingleColumnOptions, ThreeColumnOptions } from "./CustomDigitControls";
 
@@ -124,8 +125,27 @@ export function CustomDigitBuilder({
   if (!show) return null;
 
   const optionButton = (active: boolean, label: string, onClick: () => void, extraClass = "", recommendKey?: string) => (
-    <CustomDigitOptionButton active={active} label={label} onClick={onClick} extraClass={extraClass} badge={recommendKey ? badges[recommendKey] : undefined} />
+    <CustomDigitOptionButton active={active} label={label} onClick={onClick} extraClass={extraClass} badge={recommendKey ? badges[recommendKey] : undefined} disabled={loading} />
   );
+
+  const filterCount = countCustomFilters({
+    customFocus,
+    customAiDigitByPair,
+    customAiParityByPair,
+    customAiSizeByPair,
+    customAi3dDigit,
+    customAi3dParity,
+    customAi3dSize,
+    customAi4dDigit,
+    customBBFSDigit,
+    customBBFSDigitByPair,
+    customOffAsCount,
+    customOffKopCount,
+    customOffKepalaCount,
+    customOffEkorCount,
+    customOffJumlahCountByPair,
+    customOffShioCountByPair,
+  });
 
   const bbfsOptions = (value: BBFSDigit | null | undefined, setValue: (next: BBFSDigit | null) => void, keyPrefix: string, showGgbk = true) => (
     <>
@@ -145,13 +165,10 @@ export function CustomDigitBuilder({
       <div className="text-center lg:text-left">
         <div className="display accent-text text-sm">Custom Digit</div>
         <p className="mt-1.5 text-xs font-medium text-text-muted">Pilih filter yang mau dipakai, lalu generate.</p>
-      </div>
-
-      <div className="hidden lg:block">
-        <Button size="lg" className="w-full" onClick={onGenerate} disabled={loading}>
-          <RefreshCw size={18} className={loading ? "animate-spin" : ""} />
-          {loading ? "Memproses..." : "Generate"}
-        </Button>
+        <p className="mt-1.5 hidden text-[11px] leading-5 text-text-soft lg:block">
+          🔥 Pilihan teratas · 👍 Direkomendasikan, dari riwayat evaluasi. Klik lagi pilihan aktif untuk
+          membatalkan. Garis putus-putus menandai rekomendasi yang belum dipilih.
+        </p>
       </div>
 
       {showAi4d && (
@@ -226,10 +243,21 @@ export function CustomDigitBuilder({
         </CustomDigitSection>
       ))}
 
-      <Button size="lg" className="w-full" onClick={onGenerate} disabled={loading}>
-        <RefreshCw size={18} className={loading ? "animate-spin" : ""} />
-        {loading ? "Memproses..." : "Generate"}
-      </Button>
+      <div className="lg:sticky lg:bottom-0 lg:z-10 lg:-mx-4 lg:bg-surface lg:px-4 lg:py-3">
+        <Button size="lg" className="w-full" onClick={onGenerate} disabled={loading}>
+          <RefreshCw size={18} className={loading ? "animate-spin" : ""} aria-hidden="true" />
+          {loading ? (
+            "Memproses..."
+          ) : (
+            <>
+              <span className="lg:hidden">Generate</span>
+              <span className="hidden lg:inline">
+                Generate{filterCount > 0 ? ` · ${filterCount} filter` : ""}
+              </span>
+            </>
+          )}
+        </Button>
+      </div>
     </div>
   );
 }

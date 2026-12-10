@@ -80,6 +80,9 @@ function StateBox({
 }) {
   return (
     <div
+      role={tone === "error" ? "alert" : "status"}
+      aria-live={tone === "error" ? undefined : "polite"}
+      aria-busy={tone === "loading" || undefined}
       className={`animate-soft-pop rounded-3xl border p-4 text-center text-[11px] font-black uppercase tracking-wide ${
         tone === "error" ? "border-danger/25 bg-danger/10 text-danger" : "depth-2 text-text-muted"
       }`}
@@ -142,14 +145,22 @@ export function EvaluationHistory({
   return (
     <div className="animate-rise space-y-3 overflow-hidden">
       <div className="flex min-w-0 items-center justify-between gap-3 px-1">
-        <span className="display min-w-0 truncate text-xs text-text">{title}</span>
-        <span className="shrink-0 text-[10px] font-bold uppercase tracking-wide text-text-soft sm:text-[11px]">
+        <h3 className="display min-w-0 truncate text-xs text-text lg:text-sm" title={title}>
+          {title}
+        </h3>
+        <span
+          role="status"
+          className="shrink-0 text-[10px] font-bold uppercase tracking-wide text-text-soft sm:text-[11px]"
+        >
           {isFetching ? "Memperbarui…" : "15 Terbaru"}
         </span>
       </div>
 
       {error && (
-        <div className="rounded-2xl border border-danger/25 bg-danger/10 px-3 py-2 text-center text-[11px] font-bold text-danger">
+        <div
+          role="alert"
+          className="rounded-2xl border border-danger/25 bg-danger/10 px-3 py-2 text-center text-[11px] font-bold text-danger"
+        >
           Riwayat gagal diperbarui. Data lama tetap ditampilkan.
         </div>
       )}
@@ -173,9 +184,15 @@ export function EvaluationHistory({
               style={{ animationDelay: `${Math.min(index, 12) * 20}ms` }}
             >
               <div className="num flex min-w-0 items-center justify-center gap-1 text-[9px] font-black leading-none text-text sm:text-[11px]">
-                <span className="truncate">{row.from_result}</span>
-                <span className="shrink-0 text-text-soft">→</span>
-                <span className="truncate">{row.new_result}</span>
+                <span className="truncate" title={row.from_result}>
+                  {row.from_result}
+                </span>
+                <span className="shrink-0 text-text-soft" aria-hidden="true">
+                  →
+                </span>
+                <span className="truncate" title={row.new_result}>
+                  {row.new_result}
+                </span>
               </div>
               <div
                 className={`mt-1.5 rounded-full px-1 py-1 text-[8px] font-black uppercase tracking-wide sm:text-[9px] ${

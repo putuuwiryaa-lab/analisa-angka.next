@@ -37,8 +37,8 @@ export const shioOf2D = (n: number) => {
  * dan dipasang via atribut data-mode pada komponen.
  */
 export const typeMeta: Record<string, { label: string; formula: string }> = {
-  ai: { label: "ANGKA IKUT", formula: "35 RUMUS" },
-  bbfs: { label: "BBFS", formula: "35 RUMUS" },
+  ai: { label: "ANGKA IKUT", formula: "45 RUMUS" },
+  bbfs: { label: "BBFS", formula: "45 RUMUS" },
   mati: { label: "ANGKA MATI", formula: "56 RUMUS" },
   jumlah: { label: "JUMLAH MATI", formula: "56 RUMUS" },
   shio: { label: "SHIO MATI", formula: "60 RUMUS" },

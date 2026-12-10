@@ -345,6 +345,7 @@
   }
 
   .app-shell button[aria-pressed="true"] svg,
+  .app-shell [role="radio"][aria-checked="true"] svg,
   .app-shell [data-motion-feedback="success"] > svg,
   .desktop-popover [aria-selected="true"] > svg {
     animation: desktop-confirm 180ms var(--ease-desktop, ease-out) backwards;
@@ -574,10 +575,57 @@
 
 /* Header tabel lengket saat daftar panjang di-scroll. */
 @media (min-width: 1024px) {
+  /* Header tabel lengket saat daftar panjang di-scroll. */
   .app-shell table thead th {
     position: sticky;
     top: 0;
     z-index: 5;
     background: var(--color-surface);
+  }
+
+  /* Rail kontrol: ruang napas scroll + panel param lengket di dasar rail
+     agar tidak tenggelam di bawah lipatan scroll internal. */
+  .desktop-controls {
+    scroll-padding-block: 12px;
+  }
+
+  .desktop-controls [data-param-selector] {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+  }
+
+  /* Teks aksen di area hasil sedikit diterangkan khusus desktop
+     (di atas permukaan tinted rasio kontrasnya borderline). */
+  .desktop-results .accent-text {
+    color: color-mix(in srgb, var(--accent) 78%, white);
+  }
+}
+
+/* Hasil analisa di xl: jawaban lengket di kolom kiri, bukti menumpuk
+   di kanan. Hanya penempatan grid — urutan DOM & fokus tidak berubah. */
+@media (min-width: 1280px) {
+  .desktop-result-stack {
+    display: grid;
+    grid-template-columns: minmax(300px, 340px) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+    animation: none;
+  }
+
+  .desktop-result-stack > * {
+    min-width: 0;
+    margin-top: 0 !important;
+  }
+
+  .desktop-result-stack > :nth-child(1) {
+    grid-row: 1 / -1;
+    grid-column: 1;
+    position: sticky;
+    top: 24px;
+  }
+
+  .desktop-result-stack > :not(:nth-child(1)) {
+    grid-column: 2;
   }
 }

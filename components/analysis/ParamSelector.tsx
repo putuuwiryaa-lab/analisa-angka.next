@@ -92,15 +92,19 @@ export function ParamSelector({
   const isBBFSMode = type === "bbfs";
 
   return (
-    <div className={cn("animate-soft-pop depth-1 mt-4 rounded-3xl border p-4", param !== 0 && "hidden lg:block")} aria-busy={loading}>
-      <div className="mb-4 text-center">
+    <div
+      data-param-selector=""
+      className={cn("animate-soft-pop depth-1 mt-4 rounded-3xl border p-4 lg:p-3", param !== 0 && "hidden lg:block")}
+      aria-busy={loading}
+    >
+      <div className="mb-4 text-center lg:mb-3 lg:text-left">
         <div className="display accent-text text-sm">{cfg.title}</div>
         <p className="mt-1.5 text-xs font-medium text-text-muted">
           {param ? "Pilih output lain untuk membandingkan hasil." : "Pilih parameter untuk memulai analisa."}
         </p>
       </div>
 
-      <div className="grid grid-cols-3 gap-2.5">
+      <div className="grid grid-cols-3 gap-2.5" role="radiogroup" aria-label={cfg.title}>
         {cfg.values.map((value, index) => {
           const isBbfsGgbk = isBBFSMode && value === 10;
           const isSpecial = (isAiMode && (value === 7 || value === 8)) || isBbfsGgbk;
@@ -113,12 +117,13 @@ export function ParamSelector({
             <button
               key={value}
               type="button"
-              aria-pressed={param === value}
+              role="radio"
+              aria-checked={param === value}
               disabled={loading}
               onClick={() => onAnalyze(value)}
               className={cn(
                 "pressable animate-soft-pop depth-3 accent-text group relative flex items-center rounded-2xl border text-left hover:border-border hover:bg-white/[0.06] disabled:cursor-wait disabled:opacity-60",
-                param === value && "accent-bg-soft accent-border ring-1 ring-[var(--accent)]",
+                param === value && "accent-bg-soft accent-border ring-1 ring-[var(--accent)] lg:pointer-events-none",
                 isSpecial
                   ? "col-span-3 min-h-[76px] justify-start gap-3 px-4 py-3 lg:min-h-[60px]"
                   : "min-h-[76px] justify-center gap-2 px-2.5 py-3 lg:min-h-[60px]",

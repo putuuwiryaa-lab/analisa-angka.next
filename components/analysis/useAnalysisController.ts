@@ -222,6 +222,8 @@ export function useAnalysisController({ type, marketId }: { type: string; market
   const handleAnalyze = useCallback(
     async (selectedParam: number, selectedTargetPair?: TargetPair) => {
       if (loading) return;
+      // Klik ulang param yang sedang tampil: jangan buang hasil lalu hitung ulang hal yang sama.
+      if (result && selectedParam === param) return;
       const selectedScope = analysisScope || "default";
       if (isAI && !analysisScope) return setError("Pilih jenis Angka Ikut dulu.");
       if (isBBFS && selectedScope === "default") return setError("Pilih jenis BBFS dulu.");
