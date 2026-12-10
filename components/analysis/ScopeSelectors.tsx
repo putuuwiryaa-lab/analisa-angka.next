@@ -91,7 +91,7 @@ function SelectorPanel({
   children: React.ReactNode;
 }) {
   return (
-    <div className="animate-soft-pop depth-1 mt-4 space-y-4 rounded-3xl border p-4">
+    <div className="animate-soft-pop depth-1 mt-4 space-y-4 rounded-3xl border p-4 lg:p-3" role="group" aria-label={title}>
       <div className="text-center lg:text-left">
         <div className="display accent-text text-sm">{title}</div>
         <p className="mt-1.5 text-xs font-medium text-text-muted">{subtitle}</p>

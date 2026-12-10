@@ -28,10 +28,10 @@ export function AngkaJadiPanel({
             {data.sections.length} bagian · {totalLines} line
           </p>
         </div>
-        <DetailToggle open={open} onClick={() => setOpen((v) => !v)} />
+        <DetailToggle open={open} label="Angka Jadi" controlsId="angka-jadi-panel" onClick={() => setOpen((v) => !v)} />
       </div>
       {open && (
-        <div className="animate-rise space-y-3 pt-1">
+        <div id="angka-jadi-panel" role="region" aria-labelledby="angka-jadi-panel-toggle" className="animate-rise space-y-3 pt-1">
           {data.sections.map((section) => (
             <LineBox key={section.label} label={section.label} lines={section.lines} />
           ))}

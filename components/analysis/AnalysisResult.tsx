@@ -20,10 +20,12 @@ function StatsList({ stats }: { stats: any[] }) {
       </div>
     );
   return (
-    <div className="space-y-2 xl:grid xl:grid-cols-2 xl:gap-2 xl:space-y-0">
+    <div className="space-y-2">
       {stats.map((s, i) => {
-        const score = s.hits ?? s.score ?? 0;
-        const pct = Math.min(100, Math.max(8, (Number(score) / 14) * 100));
+        const score = Number(s.hits ?? s.score ?? 0);
+        const denominator = Number(s.valid) > 0 ? Number(s.valid) : 14;
+        const pct = Math.min(100, Math.max(0, (score / denominator) * 100));
+        const name = s.name || `Rumus ${i + 1}`;
         return (
           <div
             key={i}
@@ -33,10 +35,20 @@ function StatsList({ stats }: { stats: any[] }) {
               {s.fallback ? "Fallback" : "Elite"}
             </span>
             <div className="min-w-0">
-              <div className="truncate text-[11px] lg:text-[13px] font-semibold uppercase tracking-wide text-text opacity-90">
-                {s.name || `Rumus ${i + 1}`}
+              <div
+                className="truncate text-[11px] lg:text-[13px] font-semibold uppercase tracking-wide text-text opacity-90"
+                title={name}
+              >
+                {name}
               </div>
-              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
+              <div
+                className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10"
+                role="progressbar"
+                aria-valuenow={Math.round(pct)}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label={`${name}: ${score} dari ${denominator}`}
+              >
                 <div
                   className="desktop-progress-fill h-full rounded-full bg-[var(--accent)] transition-[width]"
                   style={{ width: `${pct}%` }}
@@ -44,7 +56,7 @@ function StatsList({ stats }: { stats: any[] }) {
               </div>
             </div>
             <span className="num accent-text text-[11px] lg:text-[13px] font-black">
-              {score}/14
+              {score}/{denominator}
             </span>
           </div>
         );
@@ -67,7 +79,7 @@ function DigitPills({
   if (singleLine) {
     return (
       <div
-        className="grid w-full gap-1.5"
+        className="grid w-full gap-1.5 lg:mx-auto lg:max-w-2xl"
         style={{ gridTemplateColumns: `repeat(${Math.max(items.length, 1)}, minmax(0, 1fr))` }}
       >
         {items.map((item, i) => (
@@ -92,10 +104,10 @@ function DigitPills({
 
 function cnPill(singleLine: boolean, compact: boolean) {
   const size = singleLine
-    ? "h-11 min-w-0 px-0 text-lg"
+    ? "h-11 min-w-0 px-0 text-lg lg:h-14 lg:text-xl"
     : compact
-      ? "h-10 min-w-10 px-3 text-base"
-      : "h-14 min-w-14 px-4 text-3xl";
+      ? "h-10 min-w-10 px-3 text-base lg:h-12 lg:text-lg"
+      : "h-14 min-w-14 px-4 text-3xl lg:h-20 lg:min-w-20 lg:text-4xl";
   return `desktop-digit-enter depth-accent display flex shrink-0 items-center justify-center rounded-2xl border text-text ${size}`;
 }
 
@@ -110,7 +122,7 @@ function ResultRow({
 }) {
   return (
     <div className="animate-soft-pop depth-2 flex min-h-[68px] items-center justify-between gap-3 rounded-2xl border p-4">
-      <span className="shrink-0 text-xs font-bold uppercase tracking-wide text-text-soft">
+      <span className="shrink-0 text-xs font-bold uppercase tracking-wide text-text-soft lg:text-sm">
         {label}
       </span>
       <div className="min-w-0 flex-1">
@@ -144,7 +156,11 @@ function MainResultCard({
   const arr = safeArray(values);
   const useStacked = stacked || shio;
   return (
-    <div className="animate-soft-pop depth-accent relative overflow-hidden rounded-3xl border p-4">
+    <div
+      className="animate-soft-pop depth-accent relative overflow-hidden rounded-3xl border p-4 lg:p-5"
+      role="group"
+      aria-label={arr.length ? `Hasil utama: ${arr.join(" ")}` : "Hasil utama belum tersedia"}
+    >
       <div className="accent-bg-soft absolute -right-16 -top-16 h-44 w-44 rounded-full blur-3xl" />
       <div className="relative mb-3 flex items-center justify-between gap-3">
         <div className="depth-3 accent-text inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[10px] lg:text-xs font-black uppercase tracking-wide">
@@ -180,10 +196,12 @@ function MainResultCard({
 function DetailValidationHeader({
   activeLabel,
   open,
+  controlsId,
   onToggle,
 }: {
   activeLabel: string;
   open: boolean;
+  controlsId?: string;
   onToggle: () => void;
 }) {
   return (
@@ -193,7 +211,7 @@ function DetailValidationHeader({
         <span className="depth-3 rounded-full border px-3 py-1.5 text-[10px] lg:text-xs font-black uppercase tracking-wide text-text-muted">
           {activeLabel}
         </span>
-        <DetailToggle open={open} onClick={onToggle} />
+        <DetailToggle open={open} label="Detail Validasi" controlsId={controlsId} onClick={onToggle} />
       </div>
     </div>
   );
@@ -224,6 +242,8 @@ function MatiEvaluationTabs({ marketId, param }: { marketId: string; param: numb
             <button
               key={tab.key}
               type="button"
+              aria-pressed={active}
+              aria-label={`Riwayat posisi ${tab.label}`}
               onClick={() => setActivePosition(tab.key)}
               className={
                 active
@@ -275,29 +295,40 @@ export function AnalysisResult({
     const POS = ["AS", "KOP", "KEPALA", "EKOR"];
     const totalActive = POS.reduce((acc, p) => acc + statsFrom(result[p]).length, 0);
     return (
-      <div className="animate-rise space-y-4">
+      <div className="animate-rise desktop-result-stack space-y-4">
         <div className="depth-1 space-y-3 rounded-3xl border p-4 xl:grid xl:grid-cols-2 xl:gap-3 xl:space-y-0">
           {POS.map((p) => (
             <ResultRow key={p} label={`OFF ${p}`} values={result[p]?.result} />
           ))}
         </div>
-        <div className="animate-soft-pop depth-1 space-y-5 rounded-3xl border p-4">
-          <DetailValidationHeader
-            activeLabel={`RUMUS ACTIVE ${totalActive}/56`}
-            open={detailValidationOpen}
-            onToggle={() => setDetailValidationOpen((open) => !open)}
-          />
-          {detailValidationOpen &&
-            POS.map((p) => (
-              <section key={p} className="animate-rise space-y-3">
-                <div className="flex items-center gap-3">
-                  <div className="h-px flex-1 bg-white/10" />
-                  <span className="display accent-text text-[11px] lg:text-[13px]">{p}</span>
-                  <div className="h-px flex-1 bg-white/10" />
-                </div>
-                <StatsList stats={statsFrom(result[p])} />
-              </section>
-            ))}
+        <div className="animate-soft-pop depth-1 space-y-5 rounded-3xl border p-4 lg:grid lg:grid-cols-2 lg:gap-5 lg:space-y-0">
+          <div className="lg:col-span-2">
+            <DetailValidationHeader
+              activeLabel={`RUMUS ACTIVE ${totalActive}/56`}
+              open={detailValidationOpen}
+              controlsId="detail-validasi-panel"
+              onToggle={() => setDetailValidationOpen((open) => !open)}
+            />
+          </div>
+          {detailValidationOpen && (
+            <div
+              id="detail-validasi-panel"
+              role="region"
+              aria-labelledby="detail-validasi-toggle"
+              className="space-y-5 lg:contents"
+            >
+              {POS.map((p) => (
+                <section key={p} className="animate-rise space-y-3">
+                  <div className="flex items-center gap-3">
+                    <div className="h-px flex-1 bg-white/10" />
+                    <span className="display accent-text text-[11px] lg:text-[13px]">{p}</span>
+                    <div className="h-px flex-1 bg-white/10" />
+                  </div>
+                  <StatsList stats={statsFrom(result[p])} />
+                </section>
+              ))}
+            </div>
+          )}
         </div>
         <AngkaJadiPanel
           type={type}
@@ -338,10 +369,16 @@ export function AnalysisResult({
         <DetailValidationHeader
           activeLabel={`RUMUS ACTIVE ${active}/${formulaTotal}`}
           open={detailValidationOpen}
+          controlsId="detail-validasi-panel"
           onToggle={() => setDetailValidationOpen((open) => !open)}
         />
         {detailValidationOpen && (
-          <div className="animate-rise mt-4">
+          <div
+            id="detail-validasi-panel"
+            role="region"
+            aria-labelledby="detail-validasi-toggle"
+            className="animate-rise mt-4"
+          >
             <StatsList stats={stats} />
           </div>
         )}

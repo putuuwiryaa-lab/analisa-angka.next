@@ -18,12 +18,14 @@ export function CustomDigitOptionButton({
   onClick,
   extraClass = "",
   badge,
+  disabled = false,
 }: {
   active: boolean;
   label: string;
   onClick: () => void;
   extraClass?: string;
   badge?: RecommendationBadge;
+  disabled?: boolean;
 }) {
   const recommended = Boolean(badge);
   const numericLabel = /^\d+$/.test(label.trim());
@@ -33,24 +35,30 @@ export function CustomDigitOptionButton({
     <button
       type="button"
       onClick={onClick}
+      disabled={disabled}
+      aria-pressed={active}
       className={cn(
-        "pressable group relative flex min-h-[64px] items-center justify-center gap-2.5 rounded-2xl border px-3 py-2.5 text-center",
+        "pressable group relative flex min-h-[64px] items-center justify-center gap-2.5 rounded-2xl border px-3 py-2.5 text-center disabled:cursor-not-allowed disabled:opacity-50 lg:min-h-[52px]",
         badge && "pr-9",
         active
           ? "depth-accent accent-text"
           : recommended
-            ? "depth-3 accent-text hover:border-border hover:bg-white/[0.065]"
+            ? "depth-3 accent-text border-dashed hover:border-border hover:bg-white/[0.065]"
             : "depth-3 text-text-muted hover:border-border hover:bg-white/[0.055]",
         extraClass,
       )}
     >
       {badge && (
-        <span className="depth-2 absolute right-2 top-2 inline-flex h-6 min-w-6 items-center justify-center rounded-full border px-1 text-[13px] leading-none">
+        <span
+          aria-hidden="true"
+          className="depth-2 absolute right-2 top-2 inline-flex h-6 min-w-6 items-center justify-center rounded-full border px-1 text-[13px] leading-none"
+        >
           {badge === "fire" ? "🔥" : "👍"}
         </span>
       )}
-      <span className="depth-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border transition-transform duration-150 group-hover:scale-[1.05]">
-        <Icon size={15} strokeWidth={1.9} />
+      {badge && <span className="sr-only">(direkomendasikan)</span>}
+      <span className="depth-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border transition-transform duration-150 group-hover:scale-[1.05] lg:hidden">
+        <Icon size={15} strokeWidth={1.9} aria-hidden="true" />
       </span>
       <span
         className={cn(
@@ -66,7 +74,11 @@ export function CustomDigitOptionButton({
 
 export function CustomDigitSection({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
-    <section className="animate-soft-pop depth-2 space-y-2 rounded-3xl border p-3">
+    <section
+      className="animate-soft-pop depth-2 space-y-2 rounded-3xl border p-3"
+      role="group"
+      aria-label={typeof label === "string" ? label : undefined}
+    >
       <MiniLabel>{label}</MiniLabel>
       {children}
     </section>

@@ -26,7 +26,7 @@ function SelectionChip({
       type="button"
       onClick={onReset}
       disabled={disabled}
-      className="pressable depth-3 flex min-h-10 min-w-0 items-center gap-2 rounded-2xl border px-3 py-2 text-left hover:border-border disabled:cursor-wait disabled:opacity-60"
+      className="pressable depth-3 flex min-h-10 min-w-0 items-center gap-2 rounded-2xl border px-3 py-2 text-left hover:border-border disabled:cursor-wait disabled:opacity-60 lg:min-h-9 lg:py-1.5"
       aria-label={`Ganti ${label}`}
     >
       <span className="min-w-0 flex-1">
@@ -119,7 +119,7 @@ export function AnalysisPageChrome({
         <PageTopBar title="Analisa" onBack={onBack} backLabel="Kembali" />
       </div>
 
-      <section className="animate-rise depth-accent relative mb-4 overflow-hidden rounded-3xl border p-4">
+      <section className="animate-rise depth-accent relative mb-4 overflow-hidden rounded-3xl border p-4 lg:p-3">
         <div className="accent-bg-soft absolute -right-12 -top-12 h-28 w-28 rounded-full blur-3xl" />
 
         <div className="relative flex items-center gap-3">
@@ -176,11 +176,16 @@ export function AnalysisPageChrome({
           </div>
         ) : null}
 
-        <div className="relative mt-4 hidden items-center gap-2 lg:flex" aria-hidden="true">
+        <ol className="relative hidden items-center gap-2 lg:mt-2 lg:flex" aria-label="Langkah analisa">
           {steps.map((step, index) => (
-            <span key={step.label} className="flex items-center gap-2">
-              {index > 0 ? <span className="h-px w-6 bg-white/10" /> : null}
+            <li
+              key={step.label}
+              className="flex items-center gap-2"
+              aria-current={step.state === "active" ? "step" : undefined}
+            >
+              {index > 0 ? <span className="h-px w-6 bg-white/10" aria-hidden="true" /> : null}
               <span
+                aria-hidden="true"
                 className={`flex h-6 w-6 items-center justify-center rounded-full border text-[11px] font-black ${
                   step.state === "done"
                     ? "accent-bg-soft accent-border accent-text"
@@ -195,10 +200,13 @@ export function AnalysisPageChrome({
                 className={`text-xs font-semibold ${step.state === "todo" ? "text-text-soft" : "text-text"}`}
               >
                 {step.label}
+                <span className="sr-only">
+                  {step.state === "done" ? " (selesai)" : step.state === "active" ? " (langkah aktif)" : ""}
+                </span>
               </span>
-            </span>
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
 
       {canStartAnalyze || loading ? (
