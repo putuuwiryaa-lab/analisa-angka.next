@@ -427,3 +427,157 @@
     animation-delay: 0s !important;
   }
 }
+
+/* ============================================================
+   DESKTOP OVERHAUL (total) — semua aturan di bawah hanya
+   berlaku >=1024px. Tampilan mobile tidak terpengaruh sama
+   sekali: tidak ada aturan di luar media query ini, dan
+   class dasar di komponen tidak diubah perilakunya.
+   ============================================================ */
+@media (min-width: 1024px) {
+  /* Latar datar: buang radial gradient mobile dari body. */
+  body {
+    background: var(--color-bg);
+  }
+
+  /* Samakan tema Scan dengan tema global di desktop saja
+     (di mobile Scan tetap biru/emas seperti semula). */
+  .app-shell [data-scan-theme] {
+    --color-bg: #0b0d16;
+    --color-bg-deep: #080914;
+    --color-surface: #171329;
+    --color-surface-2: #172033;
+    --color-surface-pressed: #22304a;
+    --color-text: #f6f1ff;
+    --color-text-muted: #c5bdd9;
+    --color-text-soft: #928baa;
+    --color-text-faint: #66617f;
+    --color-primary: #7c4dff;
+    --color-primary-soft: #a98cff;
+    --color-accent: #4fb6c9;
+    --color-danger: #ff6b8a;
+    --color-border: rgba(255, 255, 255, 0.15);
+    --color-border-soft: rgba(255, 255, 255, 0.095);
+    --color-border-strong: rgba(255, 255, 255, 0.24);
+  }
+
+  .app-shell [data-scan-theme]::before {
+    background: var(--color-bg);
+  }
+
+  /* Rail kontrol lebih lega, satu pola untuk semua workspace. */
+  .desktop-workspace {
+    grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  /* Statistik: rail filter lebih lebar agar label tidak terpotong. */
+  .desktop-workspace.stats-workspace {
+    grid-template-columns: minmax(320px, 380px) minmax(0, 1fr);
+  }
+
+  /* Radius desktop lebih rapat (panel 16px, tombol/kartu 12px)
+     — radius besar mobile tetap utuh di bawah 1024px. */
+  .app-shell .rounded-3xl {
+    border-radius: 16px;
+  }
+
+  .app-shell .rounded-2xl {
+    border-radius: 12px;
+  }
+
+  /* Naikkan teks mikro mobile (9-11px) ke ukuran baca desktop
+     yang masih masuk akal, tanpa mengubah hierarkinya. */
+  .app-shell .text-\[8px\] {
+    font-size: 10px;
+    line-height: 1.4;
+  }
+
+  .app-shell .text-\[9px\] {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .app-shell .text-\[10px\] {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .app-shell .text-\[11px\] {
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  /* Rail kontrol: scroll tetap ada untuk panel yang lebih
+     tinggi dari layar, tapi tidak menjebak (overscroll) dan
+     scrollbar-nya tipis/halus. */
+  .desktop-controls {
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+  }
+
+  /* Share: daftar pasaran mengalir bersama halaman (tidak ada
+     scroll bersarang lagi); panel pengaturan & pratinjau sticky. */
+  .share-market-list {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .share-settings {
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+  }
+
+  .share-preview {
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+  }
+}
+
+@media (min-width: 1280px) {
+  /* Kolom pasaran Share tidak lagi dikunci tinggi viewport;
+     ia mengalir alami, halaman yang scroll. */
+  .share-step.share-markets {
+    position: static;
+    height: auto;
+    min-height: 0;
+  }
+
+  .share-markets > section {
+    overflow: visible;
+    flex: none;
+  }
+
+  /* Tinggi Batch tidak lagi bergantung angka ajaib 210px
+     (header+nav berubah = batch ikut berubah). */
+  .batch-controls {
+    height: auto;
+    max-height: calc(100dvh - 48px);
+  }
+}
+
+/* Motion dekoratif dimatikan di desktop: kartu tidak lagi
+   terangkat saat hover, item sidebar tidak bergeser.
+   Transisi warna/border tetap berjalan. */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .app-shell .pressable:not(:disabled):hover,
+  .desktop-popover .pressable:not(:disabled):hover,
+  .desktop-detail-dialog .pressable:not(:disabled):hover,
+  .app-shell .desktop-hover-card:not(:disabled):hover,
+  .desktop-sidebar nav a:hover {
+    transform: none;
+  }
+}
+
+/* Header tabel lengket saat daftar panjang di-scroll. */
+@media (min-width: 1024px) {
+  .app-shell table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--color-surface);
+  }
+}

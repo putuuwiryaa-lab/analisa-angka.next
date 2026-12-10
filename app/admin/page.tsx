@@ -134,7 +134,7 @@ export default function AdminPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-[100svh] w-full max-w-5xl flex-col gap-5 px-4 py-6">
+    <main className="mx-auto flex min-h-[100svh] w-full max-w-5xl flex-col gap-5 px-4 py-6 lg:max-w-6xl">
       <header className="rounded-[2rem] border border-border bg-surface p-5">
         <p className="text-xs font-black uppercase tracking-[0.28em] text-accent">Admin Akses</p>
         <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">

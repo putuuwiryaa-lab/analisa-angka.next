@@ -19,7 +19,7 @@ export default function ScanLayout({ children }: { children: React.ReactNode }) 
         >
           <House size={18} />
         </Link>
-        <div className="min-w-0 flex-1 text-center">
+        <div className="min-w-0 flex-1 text-center lg:text-left">
           <p className="text-[9px] font-black uppercase tracking-[0.17em] text-primary-soft">
             Analisa Angka
           </p>

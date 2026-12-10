@@ -142,9 +142,16 @@ export function CustomDigitBuilder({
 
   return (
     <div className="animate-rise mt-4 space-y-4 rounded-2xl border border-border-soft bg-surface p-4">
-      <div className="text-center">
+      <div className="text-center lg:text-left">
         <div className="display accent-text text-sm">Custom Digit</div>
         <p className="mt-1.5 text-xs font-medium text-text-muted">Pilih filter yang mau dipakai, lalu generate.</p>
+      </div>
+
+      <div className="hidden lg:block">
+        <Button size="lg" className="w-full" onClick={onGenerate} disabled={loading}>
+          <RefreshCw size={18} className={loading ? "animate-spin" : ""} />
+          {loading ? "Memproses..." : "Generate"}
+        </Button>
       </div>
 
       {showAi4d && (

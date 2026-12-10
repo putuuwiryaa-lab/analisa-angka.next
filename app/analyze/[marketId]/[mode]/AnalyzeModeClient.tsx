@@ -46,6 +46,7 @@ function StandardAnalyzeModePage({ marketId, type }: { marketId: string; type: M
           targetPair={targetPair}
           customFocus={customFocus}
           loading={loading}
+          hasResult={Boolean(result)}
           canStartAnalyze={flags.canStartAnalyze}
           onBack={handlers.handleBack}
           onStartAnalyze={handleStartAnalyze}

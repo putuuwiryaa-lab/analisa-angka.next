@@ -324,7 +324,7 @@ export default function RekomendasiPage() {
         refreshLabel="Perbarui Invest"
       />
 
-      <section className="depth-accent animate-soft-pop rounded-3xl border p-4">
+      <section className="depth-accent animate-soft-pop rounded-3xl border p-4 lg:sticky lg:top-6 lg:z-20">
         <div className="flex items-center gap-3">
           <span className="depth-3 accent-text flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border">
             <Coins size={21} strokeWidth={1.9} />
@@ -340,7 +340,7 @@ export default function RekomendasiPage() {
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-4 gap-2">
+        <div className="mt-4 grid grid-cols-4 gap-2 lg:max-w-xl">
           {PAIR_OPTIONS.map((item) => {
             const active = item.key === pair;
             const { Icon } = item;
@@ -378,7 +378,7 @@ export default function RekomendasiPage() {
 
       {errorMessage ? <StateBox text={errorMessage} tone="error" /> : null}
 
-      <div className="relative">
+      <div className="relative lg:max-w-md">
         <Search
           size={17}
           className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-text-soft"
@@ -415,7 +415,7 @@ export default function RekomendasiPage() {
           </span>
         </div>
 
-        <div className="space-y-2.5 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0">
+        <div className="space-y-2.5 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0 xl:grid-cols-3">
           {showSkeleton ? (
             Array.from({ length: 8 }).map((_, index) => (
               <Skeleton key={index} className="h-[124px] rounded-2xl" />
@@ -518,7 +518,7 @@ function InvestLiteCard({
         <div
           data-desktop-reveal="fade"
           data-motion-key={lineText(lines)}
-          className={`num accent-text mt-3 max-h-[150px] overflow-y-auto rounded-xl border border-border-soft bg-black/25 p-3 text-[13px] font-black leading-7 transition-opacity ${
+          className={`num accent-text mt-3 max-h-[150px] overflow-y-auto rounded-xl border border-border-soft bg-black/25 p-3 text-[13px] font-black leading-7 transition-opacity lg:max-h-44 ${
             state.loading ? "opacity-45" : "opacity-100"
           }`}
         >

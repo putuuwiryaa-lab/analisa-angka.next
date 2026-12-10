@@ -61,7 +61,7 @@ function cnPad(
 
 function HeroHeader() {
   return (
-    <header className="animate-fade-in mb-5 flex items-start justify-between gap-2 pt-3 sm:mb-6 sm:items-center sm:gap-4 sm:pt-4">
+    <header className="animate-fade-in mb-5 flex items-start justify-between gap-2 pt-3 sm:mb-6 sm:items-center sm:gap-4 sm:pt-4 lg:hidden">
       <div className="min-w-0 flex-1 pr-1">
         <h1 className="display max-w-[11.5ch] whitespace-normal break-words text-[2.1rem] uppercase leading-[0.98] text-text sm:max-w-none sm:text-4xl">
           ANALISA ANGKA
