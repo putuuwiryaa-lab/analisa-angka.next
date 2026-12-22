@@ -229,10 +229,10 @@ export default function BatchScanPage() {
   }));
 
   return (
-    <div className="animate-fade-in desktop-workspace space-y-3">
-      <div className="desktop-controls batch-controls space-y-3">
-        <fieldset disabled={loading} className="batch-control-scroll min-w-0 space-y-3">
-        <section className="depth-1 rounded-2xl border p-3 sm:p-4">
+    <div className="batch-workspace animate-fade-in">
+      <div className="desktop-controls batch-rail">
+        <fieldset disabled={loading} className="batch-settings-panel min-w-0">
+        <section className="batch-settings-card depth-1 rounded-2xl border p-3 sm:p-4">
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-2.5">
               <NumberField
@@ -336,9 +336,26 @@ export default function BatchScanPage() {
             ) : null}
           </div>
         </section>
+        </fieldset>
 
-        <section className="depth-1 rounded-2xl border p-3 sm:p-4">
-          <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="batch-actions rounded-2xl border border-border-soft bg-bg-deep/95 p-2.5">
+          <p className="mb-2 text-center text-xs font-semibold text-text-muted" aria-live="polite">
+            {selected.length ? `${selected.length} pasaran dipilih` : "Pilih minimal satu pasaran."}
+          </p>
+          <button
+            type="button"
+            onClick={runBatch}
+            disabled={loading || marketsLoading || !selected.length}
+            className="batch-run-button pressable flex h-[3.25rem] w-full items-center justify-center rounded-xl border border-primary/70 bg-primary px-4 text-sm font-black text-bg-deep shadow-[0_10px_24px_color-mix(in_srgb,var(--color-primary)_16%,transparent)] transition-colors hover:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {loading ? `Memproses ${selected.length} pasaran…` : "Batch Scan Sekarang"}
+          </button>
+        </div>
+      </div>
+
+      <section className="batch-market-card depth-1 rounded-2xl border p-3 sm:p-4">
+        <fieldset disabled={loading} className="m-0 min-w-0 border-0 p-0">
+          <div className="batch-market-header mb-3 flex items-center justify-between gap-2">
             <div>
               <p className="text-[9px] lg:text-xs font-black uppercase tracking-[0.15em] text-text-soft">
                 Daftar pasaran
@@ -351,36 +368,38 @@ export default function BatchScanPage() {
               <button
                 type="button"
                 onClick={() => setSelected([])}
-                className="pressable flex h-8 items-center gap-1 rounded-lg border border-danger/25 bg-danger/10 px-2.5 text-[9px] lg:text-xs font-black uppercase text-danger"
+                className="batch-clear-button pressable flex h-8 items-center gap-1 rounded-lg border border-danger/25 bg-danger/10 px-2.5 text-[9px] lg:text-xs font-black uppercase text-danger"
               >
                 <X size={13} /> Bersihkan
               </button>
             ) : null}
           </div>
 
-          <div className="relative mb-2.5">
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-soft"
-              size={16}
-            />
-            <input
-              aria-label="Cari pasaran Batch"
-              name="batch-market-search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Cari pasaran"
-              className="h-12 w-full rounded-xl border border-border-soft bg-surface pl-9 pr-3 text-sm font-black text-text outline-none shadow-inner shadow-black/10 focus:border-primary/50"
-            />
-          </div>
+          <div className="batch-market-toolbar">
+            <div className="relative mb-2.5">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-soft"
+                size={16}
+              />
+              <input
+                aria-label="Cari pasaran Batch"
+                name="batch-market-search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Cari pasaran"
+                className="h-12 w-full rounded-xl border border-border-soft bg-surface pl-9 pr-3 text-sm font-black text-text outline-none shadow-inner shadow-black/10 focus:border-primary/50"
+              />
+            </div>
 
-          <button
-            type="button"
-            onClick={selectVisible}
-            disabled={marketsLoading || !filteredMarkets.length}
-            className="pressable mb-2.5 h-10 w-full rounded-xl border border-border-soft bg-surface text-[10px] lg:text-xs font-black uppercase tracking-wide text-text-muted shadow-inner shadow-black/10 disabled:opacity-50"
-          >
-            Pilih semua hasil pencarian
-          </button>
+            <button
+              type="button"
+              onClick={selectVisible}
+              disabled={marketsLoading || !filteredMarkets.length}
+              className="batch-select-visible pressable mb-2.5 h-10 w-full rounded-xl border border-border-soft bg-surface text-[10px] lg:text-xs font-black uppercase tracking-wide text-text-muted shadow-inner shadow-black/10 disabled:opacity-50"
+            >
+              Pilih semua hasil pencarian
+            </button>
+          </div>
 
           <div className="batch-market-list grid max-h-[22rem] grid-cols-3 gap-1.5 overflow-y-auto pr-1">
             {filteredMarkets.map((market) => {
@@ -392,42 +411,36 @@ export default function BatchScanPage() {
                   aria-pressed={active}
                   title={market.name || market.id}
                   onClick={() => toggleMarket(market.id)}
-                  className={`render-lazy-row pressable flex min-h-12 items-center justify-between gap-1 rounded-xl border px-2 py-2 text-left shadow-inner shadow-black/10 ${active ? "border-primary/45 bg-primary/15" : "border-border-soft bg-surface"}`}
+                  className={`batch-market-chip render-lazy-row pressable flex min-h-12 items-center justify-between gap-1 rounded-xl border px-2 py-2 text-left shadow-inner shadow-black/10 ${active ? "border-primary/45 bg-primary/15" : "border-border-soft bg-surface"}`}
                 >
                   <span
-                    className={`line-clamp-2 text-[9px] lg:text-xs font-black uppercase leading-snug ${active ? "text-primary-soft" : "text-text"}`}
+                    className={`batch-market-name line-clamp-2 text-[9px] lg:text-xs font-black uppercase leading-snug ${active ? "text-primary-soft" : "text-text"}`}
                   >
                     {market.name || market.id}
                   </span>
-                  {active ? <Check size={13} className="shrink-0 text-primary-soft" /> : null}
+                  <span
+                    aria-hidden="true"
+                    className={`batch-market-check hidden h-[18px] w-[18px] shrink-0 items-center justify-center rounded-md border lg:flex ${active ? "border-primary bg-primary text-white" : "border-border-strong text-transparent"}`}
+                  >
+                    <Check size={12} strokeWidth={3} />
+                  </span>
+                  {active ? (
+                    <Check size={13} className="shrink-0 text-primary-soft lg:hidden" />
+                  ) : null}
                 </button>
               );
             })}
           </div>
 
           {visibleError ? (
-            <div className="mt-3 rounded-xl border border-danger/30 bg-danger/10 p-2.5 text-xs font-bold text-danger">
+            <div role="alert" className="mt-3 rounded-xl border border-danger/30 bg-danger/10 p-2.5 text-xs font-bold text-danger">
               {visibleError}
             </div>
           ) : null}
-
-        </section>
         </fieldset>
-        <div className="batch-actions rounded-2xl border border-border-soft bg-bg-deep/95 p-2.5">
-          <p className="mb-2 text-center text-xs font-semibold text-text-muted" aria-live="polite">
-            {selected.length ? `${selected.length} pasaran dipilih` : "Pilih minimal satu pasaran."}
-          </p>
-          <button
-            type="button"
-            onClick={runBatch}
-            disabled={loading || marketsLoading || !selected.length}
-            className="pressable flex h-[3.25rem] w-full items-center justify-center rounded-xl border border-primary/70 bg-primary px-4 text-sm font-black text-bg-deep shadow-[0_10px_24px_color-mix(in_srgb,var(--color-primary)_16%,transparent)] transition-colors hover:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {loading ? `Memproses ${selected.length} pasaran…` : "Batch Scan Sekarang"}
-          </button>
-        </div>
-      </div>
-      <div className="desktop-results">
+      </section>
+
+      <div className="desktop-results batch-results">
         {result ? (
           <section className="desktop-result-enter depth-1 rounded-2xl border p-3 sm:p-4">
             <div className="mb-2.5 flex items-center justify-between gap-2">
@@ -454,7 +467,7 @@ export default function BatchScanPage() {
         ) : (
           <WorkspacePlaceholder
             title="Hasil Batch Scan"
-            description="Atur parameter dan pilih pasaran di kiri. Output siap disalin akan tampil di sini."
+            description="Atur parameter di kiri, pilih pasaran di kanan, lalu jalankan Batch Scan. Output siap disalin akan tampil di sini."
             busy={loading}
           />
         )}
