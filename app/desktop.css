@@ -750,31 +750,23 @@
   }
 }
 
-/* Hasil analisa di xl: jawaban lengket di kolom kiri, bukti menumpuk
-   di kanan. Hanya penempatan grid — urutan DOM & fokus tidak berubah. */
+/* Hasil Angka Mati desktop: susun seluruh bagian dalam satu alur vertikal.
+   Ringkasan OFF tetap berupa grid 2x2; validasi, Angka Jadi, dan riwayat
+   memakai lebar penuh agar label dan isi tidak terjepit ke kolom sempit. */
 @media (min-width: 1280px) {
   .desktop-result-stack {
-    display: grid;
-    grid-template-columns: minmax(300px, 340px) minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
     gap: 16px;
-    align-items: start;
+    min-width: 0;
     animation: none;
   }
 
   .desktop-result-stack > * {
+    width: 100%;
     min-width: 0;
-    margin-top: 0 !important;
-  }
-
-  .desktop-result-stack > :nth-child(1) {
-    grid-row: 1 / -1;
-    grid-column: 1;
-    position: sticky;
-    top: 24px;
-  }
-
-  .desktop-result-stack > :not(:nth-child(1)) {
-    grid-column: 2;
+    margin: 0 !important;
   }
 }
 
