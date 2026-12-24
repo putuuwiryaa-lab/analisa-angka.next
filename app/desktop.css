@@ -768,6 +768,39 @@
     min-width: 0;
     margin: 0 !important;
   }
+
+  /* OFF 3 digit: label punya satu baris sendiri, ketiga digit selalu
+     sejajar. Mencegah label KEPALA/EKOR mendorong digit ke baris kedua. */
+  .desktop-result-stack > :first-child > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    justify-items: stretch;
+    gap: 10px;
+    min-height: 0;
+    padding: 14px 16px;
+  }
+
+  .desktop-result-stack > :first-child > div > span:first-child {
+    width: 100%;
+    white-space: nowrap;
+  }
+
+  .desktop-result-stack > :first-child > div > div.min-w-0 {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .desktop-result-stack > :first-child > div > div.min-w-0 > div {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  .desktop-result-stack > :first-child > div > div.min-w-0 > div > div {
+    white-space: nowrap;
+  }
 }
 
 /* Scan desktop polish (ronde audit Scan): popover tidak lebih sempit
